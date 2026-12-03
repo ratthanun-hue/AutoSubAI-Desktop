@@ -1,4 +1,4 @@
-# 📖 AutoSubAI Desktop Pro Studio — User Guide (v1.10.2)
+# 📖 AutoSubAI Desktop Pro Studio — User Guide (v2.0.0)
 
 > 🌐 **Read the Interactive Web Guide (TH / EN switcher + 1-Click PDF Print)**: **[https://www.thaiautosub.com/guide?lang=en](https://www.thaiautosub.com/guide?lang=en)**  
 > 🆓 **Free Unlimited Offline Speech-to-Text Overview**: **[https://www.thaiautosub.com/offline-speech-to-text-thai](https://www.thaiautosub.com/offline-speech-to-text-thai)**  

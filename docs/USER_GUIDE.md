@@ -1,4 +1,4 @@
-# 📖 คู่มือการใช้งาน AutoSubAI Desktop Pro Studio (v1.10.2)
+# 📖 คู่มือการใช้งาน AutoSubAI Desktop Pro Studio (v2.0.0)
 
 > 🌐 **อ่านเวอร์ชันเว็บสวยหรู (สลับภาษา `TH / EN` + ค้นหา & พิมพ์เป็น PDF ใน 1 คลิก)**: **[https://www.thaiautosub.com/guide](https://www.thaiautosub.com/guide)**  
 > 🆓 **ข้อมูลจุดเด่นถอดเสียงออฟไลน์ฟรีไม่จำกัดจำนวนไฟล์**: **[https://www.thaiautosub.com/offline-speech-to-text-thai](https://www.thaiautosub.com/offline-speech-to-text-thai)**  

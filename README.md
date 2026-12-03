@@ -6,7 +6,7 @@ Native Desktop Pro NLE, **🆓 Unlimited Free Offline Speech-to-Text & Auto-Subt
 
 ---
 
-## ⬇️ Downloads & 📖 Visual User Guide (`v1.10.2 Pro Studio`)
+## ⬇️ Downloads & 📖 Visual User Guide (`v2.0.0 Pro Studio`)
 - **Latest Installers (Windows `.exe`/`.msi`, macOS Apple Silicon & Intel `.dmg`, Linux `.AppImage`/`.deb`)**: **[GitHub Releases (Latest)](https://github.com/ratthanun-hue/AutoSubAI-Desktop/releases/latest)**
 - **🆓 Free Unlimited Offline Transcription Overview**: **[https://www.thaiautosub.com/offline-speech-to-text-thai](https://www.thaiautosub.com/offline-speech-to-text-thai)**
 - **📖 Visual User Guide — Thai & English (Web + Print PDF)**: **[https://www.thaiautosub.com/guide](https://www.thaiautosub.com/guide)** (`🇹🇭 TH` / [`🇬🇧 EN`](https://www.thaiautosub.com/guide?lang=en))
@@ -27,7 +27,7 @@ Native Desktop Pro NLE, **🆓 Unlimited Free Offline Speech-to-Text & Auto-Subt
 
 ---
 
-## ✨ Key Capabilities (`v1.10.2 Pro Studio`)
+## ✨ Key Capabilities (`v2.0.0 Pro Studio`)
 - **🆓 Unlimited Free Built-in Offline Transcription (`Batch` & `Meeting Minutes`)**: Transcribe and generate `.SRT`/`.VTT` subtitles locally with **0 credits & 0% server upload**, automatically saved into **`💻 Local Workspace`** with instant GPU acceleration (**Vulkan** on Windows / **Metal** on macOS).
 - **💻 Local Workspace Project (100% Offline & Free)**: Add local HD/4K video/audio & auto-load adjacent `.SRT`/`.VTT` files, edit in Subtitle Studio, and export Hardsub/Softsub MP4 with **0% server load**.
 - **🎬 Full-Bleed 3-Pane NLE + 5-Track Resizable Visual Timeline (`T5`–`T1`)**: Compact Left Subtitle Editor, Wide WYSIWYG Center Monitor, Right 9-Tab Pro Inspector, and Full-Width **5-Track Visual Timeline** (`T5` Watermark/B-Roll, `T4` Draggable Cues, `T3` Voiceover/AI Dubbing, `T2` **Video Filmstrip Snapshots** + Original Audio Waveform + Razor Split `[B]`, `T1` BGM + Auto-Ducking, up to `16x` Zoom).

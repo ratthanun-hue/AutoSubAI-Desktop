@@ -334,6 +334,7 @@
       $('studio-audit-btn').addEventListener('click', () => this.openQualityAuditModal());
       $('studio-summary-btn').addEventListener('click', () => this.openAiSummaryModal());
       $('studio-translate-btn').addEventListener('click', () => this.translateSegments());
+      $('studio-translate-mode')?.addEventListener('change', () => this.onTranslateModeChanged());
 
       $('studio-restore-draft-btn').addEventListener('click', () => this.restoreDraft());
       $('studio-discard-draft-btn').addEventListener('click', () => this.discardDraft(true));
@@ -1690,46 +1691,177 @@
       }
     }
 
-    // --- AI Translate (Supports Bilingual 2nd Track or Primary Replace) ---
+    // --- Hybrid Translation (Fast Native + AI Context LLM Cloud/Local) ---
+    onTranslateModeChanged() {
+      const modeEl = $('studio-translate-mode');
+      const mode = modeEl ? modeEl.value : 'fast';
+      const optsBox = $('studio-translate-llm-opts');
+      const btn = $('studio-translate-btn');
+      if (optsBox) optsBox.style.display = mode === 'llm' ? 'block' : 'none';
+      if (btn) {
+        if (mode === 'llm') {
+          const q = this._lastTranslateQuota;
+          if (q && q.billing_mode === 'payg_per_line' && q.estimated_cost_thb > 0) {
+            btn.textContent = `✨ แปลบริบทด้วย AI (฿${Number(q.estimated_cost_thb).toFixed(2)})`;
+          } else {
+            btn.textContent = window.DesktopI18n?.t('btnTranslateLlm') || '✨ แปลบริบทด้วย AI LLM';
+          }
+        } else {
+          btn.textContent = window.DesktopI18n?.t('btnTranslateNow') || '⚡ แปลซับทันที (Fast ฟรี)';
+        }
+      }
+      if (mode === 'llm') {
+        this.refreshTranslateQuota();
+      }
+    }
+
+    async refreshTranslateQuota() {
+      const infoEl = $('studio-translate-quota-info');
+      if (!infoEl) return;
+      const token = this.host?.state?.token;
+      const apiBase = (this.host?.state?.apiBase || 'https://www.thaiautosub.com').replace(/\/+$/, '');
+      if (!token) {
+        this._lastTranslateQuota = null;
+        infoEl.innerHTML = '🔐 กรุณาเข้าสู่ระบบเพื่อใช้งานโหมด <strong>AI Context LLM</strong> (หรือสลับกลับไปใช้ Fast Translate ฟรีได้ทันที)';
+        return;
+      }
+      const lineCount = Math.max(1, this.segments.filter((s) => (s.text || '').trim()).length);
+      const charCount = this.segments.reduce((acc, s) => acc + (s.text || '').trim().length, 0);
+      infoEl.textContent = 'กำลังตรวจสอบสิทธิ์และสถานะ AI LLM...';
+      try {
+        const resp = await fetch(`${apiBase}/v1/audio/translate/quota?lines=${lineCount}&chars=${charCount}`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        const q = await resp.json();
+        this._lastTranslateQuota = q;
+
+        const llmBadge = q.llm_online
+          ? `<span style="color:#4ade80;font-weight:700;">🟢 ${q.llm_engine === 'local_llm' ? 'Local AI LLM ออนไลน์' : 'Master AI LLM ออนไลน์'}</span>`
+          : `<span style="color:#fbbf24;font-weight:700;">🟡 AI LLM พักรอบ (Auto-Fallback Fast ฟรี ฿0)</span>`;
+
+        if (!q.can_ai_translate) {
+          infoEl.innerHTML = `🔒 <strong>บัญชี Free</strong> ใช้ได้เฉพาะ Fast Translate ฟรี • อัปเกรด/เติมเครดิตเพื่อปลดล็อก AI LLM<br>${llmBadge}`;
+        } else if (q.billing_mode === 'pro_unlimited') {
+          infoEl.innerHTML = `👑 <strong>Pro / Admin:</strong> แปลบริบทด้วย AI <strong>ฟรีไม่จำกัด</strong> (${lineCount} บรรทัด)<br>${llmBadge}`;
+        } else if (q.billing_mode === 'creator_quota') {
+          infoEl.innerHTML = `✨ <strong>Creator:</strong> ฟรีคงเหลือ <strong>${q.creator_monthly_remaining}/${q.creator_monthly_limit} ครั้ง/เดือน</strong> (${lineCount} บรรทัด)<br>${llmBadge}`;
+        } else {
+          infoEl.innerHTML = `💳 <strong>PAYG:</strong> ${lineCount} บรรทัด ≈ <strong>฿${Number(q.estimated_cost_thb).toFixed(2)}</strong> (฿${q.payg_rate_per_line_thb}/บรรทัด ขั้นต่ำ ฿${Number(q.payg_min_thb).toFixed(2)} • คงเหลือ ฿${Number(q.credit_balance_thb).toFixed(2)})<br>${llmBadge}`;
+        }
+        // Refresh CTA button label with updated PAYG estimate
+        const btn = $('studio-translate-btn');
+        if (btn && $('studio-translate-mode')?.value === 'llm' && q.billing_mode === 'payg_per_line' && q.estimated_cost_thb > 0) {
+          btn.textContent = `✨ แปลบริบทด้วย AI (฿${Number(q.estimated_cost_thb).toFixed(2)})`;
+        }
+      } catch (e) {
+        infoEl.textContent = '⚡ พร้อมเชื่อมต่อ AI LLM (มีระบบ Auto-Fallback Fast ฟรีหากโหนดพักรอบ)';
+      }
+    }
+
     async translateSegments() {
       if (!this.segments.length) return;
       const targetLang = $('studio-translate-lang').value;
       const targetTrack = $('studio-translate-track').value;
+      const mode = $('studio-translate-mode')?.value || 'fast';
+      const tone = $('studio-translate-tone')?.value || 'natural';
+      const glossary = ($('studio-translate-glossary')?.value || '').trim();
       const btn = $('studio-translate-btn');
+
+      if (mode === 'llm' && !this.host?.state?.token) {
+        this.host.showToast('🔐 กรุณาเข้าสู่ระบบก่อนใช้งานโหมด AI Context LLM ครับ', 'warn');
+        if (typeof this.host.openAuthModal === 'function') this.host.openAuthModal();
+        return;
+      }
+
       btn.disabled = true;
-      btn.textContent = '⏳ Translating...';
+      btn.textContent = mode === 'llm' ? '✨ AI LLM กำลังแปลบริบท...' : '⏳ Translating...';
       try {
-        const joined = this.segments.map((s) => (s.text || '').replace(/\r?\n/g, ' ')).join('\n');
-        const res = await this.host.invokeCmd('api_translate_text', {
-          apiBase: this.host.state.apiBase,
-          token: this.host.state.token,
-          text: joined,
-          targetLanguage: targetLang,
-          sourceLanguage: 'auto',
-        });
-        const lines = String(res.translated || '').split('\n');
+        let translatedLines = [];
+        let successToast = `⚡ แปลซับเป็น "${targetLang.toUpperCase()}" สำเร็จ (Fast Translate)!`;
+        let toastType = 'ok';
+
+        if (mode === 'llm') {
+          const apiBase = (this.host.state.apiBase || 'https://www.thaiautosub.com').replace(/\/+$/, '');
+          const segsPayload = this.segments.map((s, i) => ({
+            id: i,
+            start: s.start,
+            end: s.end,
+            text: (s.text || '').replace(/\r?\n/g, ' '),
+          }));
+          const resp = await fetch(`${apiBase}/v1/audio/translate`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${this.host.state.token}`,
+            },
+            body: JSON.stringify({
+              segments: segsPayload,
+              target_language: targetLang,
+              source_language: 'auto',
+              mode: 'llm',
+              tone,
+              glossary,
+              job_id: this.jobId || null,
+            }),
+          });
+          const data = await resp.json().catch(() => ({}));
+          if (!resp.ok) {
+            throw new Error(data.detail || `HTTP ${resp.status}`);
+          }
+          if (Array.isArray(data.segments) && data.segments.length === this.segments.length) {
+            translatedLines = data.segments.map((s) => String(s?.text || ''));
+          } else {
+            translatedLines = String(data.translated || '').split('\n');
+          }
+          if (data.fallback_notice) {
+            successToast = data.fallback_notice;
+            toastType = 'warn';
+          } else {
+            const engTag = data.engine_used === 'local_llm' ? 'Local AI LLM' : 'Master AI LLM';
+            const costStr = data.cost_thb > 0
+              ? ` • ฿${Number(data.cost_thb).toFixed(2)}`
+              : (data.ai_translate_limit > 0 ? ` • คงเหลือ ${data.ai_translate_remaining}/${data.ai_translate_limit} ครั้ง/ด.` : '');
+            successToast = `✨ แปลเป็น "${targetLang.toUpperCase()}" สำเร็จ (${engTag}${costStr})!`;
+          }
+          if (data.cost_thb > 0 && typeof this.host.refreshProfile === 'function') {
+            this.host.refreshProfile();
+          }
+          this.refreshTranslateQuota();
+        } else {
+          const joined = this.segments.map((s) => (s.text || '').replace(/\r?\n/g, ' ')).join('\n');
+          const res = await this.host.invokeCmd('api_translate_text', {
+            apiBase: this.host.state.apiBase,
+            token: this.host.state.token,
+            text: joined,
+            targetLanguage: targetLang,
+            sourceLanguage: 'auto',
+          });
+          translatedLines = String(res.translated || '').split('\n');
+        }
+
         if (targetTrack === 'secondary') {
           this.style.bilingual_enabled = true;
           this._syncInspectorInputs();
           this._persistConfigs();
           this.segments.forEach((seg, i) => {
-            if (lines[i] !== undefined) seg.secondary_text = lines[i];
+            if (translatedLines[i] !== undefined) seg.secondary_text = translatedLines[i];
           });
         } else {
           this.segments.forEach((seg, i) => {
-            if (lines[i] !== undefined) seg.text = lines[i];
+            if (translatedLines[i] !== undefined) seg.text = translatedLines[i];
           });
           this.language = targetLang;
         }
         this._markDirty();
         this.renderSegments();
         this.applyLivePreviews();
-        this.host.showToast(`✨ แปลซับเป็น "${targetLang}" สำเร็จ!`, 'ok');
+        this.host.showToast(successToast, toastType);
       } catch (err) {
-        this.host.showToast(`แปลซับไม่สำเร็จ: ${err}`, 'err');
+        this.host.showToast(`แปลซับไม่สำเร็จ: ${err.message || err}`, 'err');
       } finally {
         btn.disabled = false;
-        btn.textContent = window.DesktopI18n.t('btnTranslateNow');
+        this.onTranslateModeChanged();
       }
     }
 

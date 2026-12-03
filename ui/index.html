@@ -15,7 +15,7 @@
         <div>
           <div class="brand-title">
             AutoSubAI Desktop
-            <span class="badge-beta">v1.11.0 Pro Studio</span>
+            <span class="badge-beta">v2.0.0 Pro Studio</span>
           </div>
           <div class="brand-sub" data-i18n="brandSub">Local &amp; Cloud Drama Subtitling, Style Inspector &amp; Video Finishing</div>
         </div>
@@ -682,13 +682,19 @@
                       </div>
                     </div>
                     <div class="insp-field">
-                      <label data-i18n="biTranslateTo">แปลซับ AI เป็น:</label>
+                      <label data-i18n="biTranslateTo">แปลซับเป็นภาษา:</label>
                       <select id="studio-translate-lang">
                         <option value="en">🇺🇸 English</option>
                         <option value="th">🇹🇭 ภาษาไทย (Thai)</option>
                         <option value="zh">🇨🇳 中文 (Chinese)</option>
                         <option value="ja">🇯🇵 日本語 (Japanese)</option>
                         <option value="ko">🇰🇷 한국어 (Korean)</option>
+                        <option value="de">🇩🇪 Deutsch (German)</option>
+                        <option value="fr">🇫🇷 Français (French)</option>
+                        <option value="es">🇪🇸 Español (Spanish)</option>
+                        <option value="ms">🇲🇾 Bahasa Melayu</option>
+                        <option value="vi">🇻🇳 Tiếng Việt</option>
+                        <option value="id">🇮🇩 Bahasa Indonesia</option>
                       </select>
                     </div>
                     <div class="insp-field">
@@ -698,8 +704,35 @@
                         <option value="primary" data-i18n="biTrackPrimary">แทนที่บรรทัดหลัก</option>
                       </select>
                     </div>
+                    <div class="insp-field" style="grid-column:1 / -1;">
+                      <label data-i18n="biTranslateMode">โหมดการแปล (Translation Engine):</label>
+                      <select id="studio-translate-mode">
+                        <option value="fast" selected>⚡ แปลเร็วมาตรฐาน (Fast Translate — ฟรีทุกแพ็กเกจ)</option>
+                        <option value="llm">✨ แปลบริบทด้วย AI (AI Context LLM — สำนวนธรรมชาติ/คุมบริบท)</option>
+                      </select>
+                    </div>
                   </div>
-                  <button id="studio-translate-btn" type="button" class="btn btn-primary btn-sm" style="width:100%; margin-top:8px;" data-i18n="btnTranslateNow">✨ แปลซับ AI ทันที</button>
+                  <div id="studio-translate-llm-opts" style="display:none; margin-top:8px; padding:8px 10px; border-radius:8px; background:rgba(99,102,241,0.1); border:1px solid rgba(99,102,241,0.35);">
+                    <div class="insp-grid" style="margin-bottom:6px;">
+                      <div class="insp-field">
+                        <label data-i18n="biTone">🎭 โทนภาษา:</label>
+                        <select id="studio-translate-tone">
+                          <option value="natural" selected>🎬 ธรรมชาติ / ซีรีส์</option>
+                          <option value="casual">🎥 ยูทูบ / กันเอง</option>
+                          <option value="formal">💼 ทางการ / สารคดี</option>
+                          <option value="ancient">🏯 ย้อนยุค / โบราณ</option>
+                        </select>
+                      </div>
+                      <div class="insp-field">
+                        <label data-i18n="biGlossary">📖 ชื่อเฉพาะ / ศัพท์ (Glossary):</label>
+                        <input id="studio-translate-glossary" type="text" placeholder="เช่น คุณชาติ, แม่ทัพหลิน" />
+                      </div>
+                    </div>
+                    <div id="studio-translate-quota-info" style="font-size:11px; color:#cbd5e1; line-height:1.45;">
+                      กำลังตรวจสอบสิทธิ์และสถานะ AI LLM...
+                    </div>
+                  </div>
+                  <button id="studio-translate-btn" type="button" class="btn btn-primary btn-sm" style="width:100%; margin-top:8px;" data-i18n="btnTranslateNow">⚡ แปลซับทันที (Fast ฟรี)</button>
                 </div>
 
                 <!-- Sub-Tab 5: PRO SPLIT / MERGE / CUT RIPPLE & 9:16 SHORTS -->
